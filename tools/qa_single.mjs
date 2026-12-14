@@ -1,0 +1,36 @@
+import { chromium } from 'playwright-core';
+import path from 'node:path';
+import fs from 'node:fs';
+
+const file = path.resolve('release/museum-heist-v0.5-single.html');
+const EXE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const browser = await chromium.launch({ executablePath: EXE, headless: true });
+const page = await browser.newPage({ viewport: { width: 1300, height: 820 }, deviceScaleFactor: 1 });
+const errors = [];
+const requests = [];
+page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
+page.on('console', (m) => {
+  if (m.type() === 'error') errors.push('CONSOLE ' + m.text());
+});
+page.on('request', (r) => requests.push(r.url()));
+await page.goto('file:///' + file.replace(/\\/g, '/'), { waitUntil: 'load' });
+await page.waitForFunction(() => window.__museum && window.__museum.floors, { timeout: 15000 });
+await page.waitForTimeout(500);
+console.log('single file load: menu=', (await page.evaluate(() => window.__museum.state.gameState)));
+console.log('requests (non-file):', requests.filter((u) => !u.startsWith('file:')));
+await page.click('#modalStart');
+await page.waitForTimeout(350);
+const st1 = await page.evaluate(() => window.__museum.state);
+console.log('single file start:', st1.gameState, 'floor=', st1.floorIndex, 'guards=', st1.guards.length);
+await page.evaluate(() => window.__museum.teleport(10.5, 7.4));
+await page.waitForTimeout(150);
+await page.keyboard.press('KeyE');
+await page.waitForTimeout(400);
+const st2 = await page.evaluate(() => window.__museum.state);
+console.log('single file pickup:', st2.carry.map((c) => c.name).join(','));
+await page.keyboard.press('KeyH');
+await page.waitForTimeout(150);
+await page.screenshot({ path: path.resolve('shots/qa_single_file.png') });
+console.log('errors:', errors.length ? errors : 'none');
+fs.writeFileSync('shots/qa_single_requests.json', JSON.stringify(requests, null, 2));
+await browser.close();

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#070b13" />
+    <title>博物馆小偷：搜打撤 · 潜入原型 v0.5</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b13'/%3E%3Cpath d='M32 10l18 14v20L32 54 14 44V24z' fill='none' stroke='%23e8c97a' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2358e0c2'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage">
+        <canvas id="scene" aria-label="双层博物馆场景"></canvas>
+
+        <div class="ui">
+          <header class="topbar">
+            <div class="brand">
+              <div class="kicker">MUSEUM HEIST <span>· INFILTRATION 05</span></div>
+              <div class="title">博物馆小偷：搜打撤</div>
+            </div>
+
+            <nav class="floors" id="floorTabs" aria-label="楼层切换">
+              <button class="floor-tab active" data-floor="0">
+                <b>1F</b><span>古物与钟表</span>
+              </button>
+              <button class="floor-tab" data-floor="1">
+                <b>2F</b><span>画廊与星穹</span>
+              </button>
+            </nav>
+
+            <div class="tools">
+              <button id="btnOverlay" class="chip active" title="切换设计标注（H）">
+                <i class="dot"></i><span>设计标注</span><kbd>H</kbd>
+              </button>
+              <button id="btnView" class="chip" title="切换全馆总览（空格）">
+                <span id="viewLabel">全馆总览</span><kbd>Space</kbd>
+              </button>
+            </div>
+          </header>
+
+          <div class="run-hud" id="runHud">
+            <div class="hud-cell hud-alarm">
+              <span class="hud-label">警报</span>
+              <span class="hud-bar"><i id="hudAlarmFill"></i></span>
+              <b id="hudAlarmVal">0</b>
+            </div>
+            <div class="hud-cell"><span class="hud-label">用时</span><b id="hudTime">00:00</b></div>
+            <div class="hud-cell hud-goal"><span class="hud-label">目标</span><b id="hudGoal">0 / 3 件 · 0 / 1200</b></div>
+            <div class="hud-cell"><span class="hud-key" id="hudKeycard">无钥匙卡</span></div>
+          </div>
+
+          <aside class="zone-card" aria-live="polite">
+            <div class="zone-kicker"><i class="pin"></i>当前区域 · <span id="zoneFloor">1F</span></div>
+            <div class="zone-name" id="zoneName">入口大厅</div>
+            <div class="zone-desc" id="zoneDesc">正在布置展厅…</div>
+            <div class="zone-artifacts" id="zoneArtifacts"></div>
+          </aside>
+
+          <aside class="legend" id="legend">
+            <div class="legend-title">场景标注</div>
+            <div class="legend-row overlay-item"><i class="sw cam"></i>摄像头视野扇区</div>
+            <div class="legend-row overlay-item"><i class="sw laser"></i>激光扫描 · 红外光栅</div>
+            <div class="legend-row overlay-item"><i class="sw patrol"></i>警卫巡逻路线（G-02 实时巡逻）</div>
+            <div class="legend-row overlay-item"><i class="sw hide"></i>藏身点 · 帷幕 / 储物柜 / 通风管</div>
+            <div class="legend-row overlay-item"><i class="sw relic"></i>展品落位（金框标签）</div>
+            <div class="legend-sep"></div>
+            <div class="controls-line"><kbd>WASD</kbd> 移动 <kbd>Shift</kbd> 冲刺 <kbd>E</kbd> 交互</div>
+            <div class="controls-line"><kbd>R</kbd> 窃光钩 <kbd>C</kbd> 折叠 <kbd>F</kbd> 脉冲 <kbd>Q</kbd> 丢下</div>
+            <div class="controls-line"><kbd>X</kbd> 躲藏 <kbd>V</kbd> 跟随 <kbd>空格</kbd> 总览 <kbd>H</kbd> 标注</div>
+            <div class="controls-line"><kbd>拖拽</kbd> 平移 <kbd>滚轮</kbd> 缩放 <kbd>Esc</kbd> 暂停</div>
+            <div class="controls-note">P-07「拾光」Mk-II 已接入 · 折叠后可进通风管</div>
+          </aside>
+
+          <div class="carry-bar" id="carryBar"></div>
+
+          <div class="skillbar" id="skillbar" aria-label="机器人技能">
+            <button class="skill-btn" data-skill="hook" title="窃光钩 R：钩取 4 格内展品，冷却 8 秒">
+              <span class="skill-ico"><img src="./assets/ui/skill_hook.png" alt="" /><i class="skill-cd" data-cd="hook"></i></span>
+              <span class="meta"><span class="skill-name">窃光钩</span><span class="skill-key">R</span></span>
+            </button>
+            <button class="skill-btn" data-skill="fold" title="收纳形态 C：折叠后进入通风管，移动噪音减半">
+              <span class="skill-ico"><img src="./assets/ui/skill_fold.png" alt="" /><i class="skill-cd" data-cd="fold"></i></span>
+              <span class="meta"><span class="skill-name">收纳形态</span><span class="skill-key">C</span></span>
+            </button>
+            <button class="skill-btn" data-skill="pulse" title="过载脉冲 F：范围内摄像头和激光停摆 6 秒，会发出巨响">
+              <span class="skill-ico"><img src="./assets/ui/skill_pulse.png" alt="" /><i class="skill-cd" data-cd="pulse"></i></span>
+              <span class="meta"><span class="skill-name">过载脉冲</span><span class="skill-key">F</span></span>
+            </button>
+          </div>
+
+          <div class="interact-hint" id="interactHint"></div>
+          <div class="toast" id="toast"></div>
+
+          <div class="modal hidden" id="modal" role="dialog" aria-modal="true">
+            <div class="modal-inner" id="modalInner"></div>
+          </div>
+
+          <div class="loading" id="loading">
+            <div class="loading-inner">
+              <div class="loading-mark"><i></i></div>
+              <div class="loading-title">正在布置展厅</div>
+              <div class="loading-sub" id="loadingText">载入素材 0 / 0</div>
+              <div class="loading-bar"><i id="loadingBar"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

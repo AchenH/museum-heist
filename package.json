@@ -1,0 +1,23 @@
+{
+  "name": "museum-heist",
+  "private": true,
+  "version": "0.5.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "build:single": "npm run build && node tools/build_single.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "typecheck": "tsc --noEmit",
+    "prepare-assets": "python tools/prepare_assets.py",
+    "validate": "tsx tools/validate.ts",
+    "qa": "node tools/qa.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.0",
+    "tsx": "^4.20.3",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.3"
+  }
+}
