@@ -1,5 +1,8 @@
 # 博物馆小偷：搜打撤 — 潜入原型 v0.5
 
+**在线试玩：** https://achenh.github.io/museum-heist/  
+**GitHub 仓库：** https://github.com/AchenH/museum-heist
+
 v0.5 的改动集中在“把整局做完整”和修掉钥匙卡死锁：
 
 - **修复钥匙卡自锁**：钥匙卡从 1F 监控室移到 **1F 入口大厅前台**（接待台旁），开局即可去拿；
@@ -19,7 +22,7 @@ v0.5 的改动集中在“把整局做完整”和修掉钥匙卡死锁：
 
 ## 启动
 
-### 在线工程版
+### 本地工程版
 
 ```powershell
 cd C:\Users\HUAWEI\Desktop\游戏制作\museum-heist
@@ -37,6 +40,12 @@ npm run build:single
 
 产物：`release/museum-heist-v0.5-single.html`（约 7.4 MB，内嵌 29 张运行时图片与 3 个技能图标，CSS/JS 内联）。
 直接用浏览器打开即可离线运行，无任何网络请求。
+
+### 线上站点发布
+
+GitHub Pages 当前由 `gh-pages` 分支提供静态站：`npm run build` 后，把 `dist/` 里的内容提交并推送到
+`gh-pages` 分支即可上线（站点地址 https://achenh.github.io/museum-heist/）。
+`main` 分支保留完整源码与文档，推送 `main` 不会自动更新线上站点。
 
 ## 操作
 
